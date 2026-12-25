@@ -1,7 +1,8 @@
 """Instanzen: Auftragsreihenfolgen je Kran, Stellplätze und Stapel-Abhängigkeiten, deterministisch aus dem Zufalls-Seed (SplitMix64).
 
 Auftrag: Art L (Laden: vom Stellplatz zum Kran) oder D (Löschen: vom Kran zum Stellplatz), ein Block, die Stellplatz-Position.
-Abhängigkeit a -> b: die Stellplatz-Operation von b beginnt erst, wenn die von a beendet ist (Container b liegt unter a im selben Stapel).
+Abhängigkeit a -> b: die Stellplatz-Operation von b beginnt erst, wenn die von a beendet ist. Beide Container gehören in denselben Stapel: beim Laden liegt a über b
+(a muss zuerst weg), beim Löschen liegt a unter b (a wird zuerst abgesetzt).
 Abhängigkeiten gibt es nur zwischen Aufträgen gleicher Art an verschiedenen Kränen und nie so, dass zusammen mit den Kranreihenfolgen ein Kreis entsteht."""
 
 from dataclasses import dataclass
@@ -63,7 +64,8 @@ def make_instance(seed: int, n_cranes: int = 4, n_per_crane: int = 6, n_blocks: 
     """Instanz aus (Zufalls-Seed, Größe).
 
     dep_pct: Anteil der Aufträge in Stapelpaaren (ganze Prozent, 0 bis 100; höchstens die Hälfte der Aufträge kann Blocker sein).
-    mis_pct: Anteil der Paare, die gegen die Bedarfsreihenfolge gestapelt sind: der später benötigte Container liegt oben und muss zuerst weg."""
+    mis_pct: Wahrscheinlichkeit je Paar, dass es gegen die Bedarfsreihenfolge gestapelt ist: der Auftrag, der am Stellplatz zuerst erledigt sein muss, ist in seinem Kran später dran
+    (Laden: der später benötigte Container liegt oben; Löschen: der untere Container kommt später vom Schiff)."""
     if n_cranes < 1 or n_per_crane < 1 or n_blocks < 1:
         raise ValueError("Kräne, Aufträge je Kran und Blöcke müssen mindestens 1 sein")
     if not (0 <= dep_pct <= 100 and 0 <= mis_pct <= 100):

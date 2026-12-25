@@ -3,9 +3,7 @@ ereignisgesteuerte Simulation (Uhr, Ereigniswarteschlange, wartende SC). Zwei ve
 dieselben frühestmöglichen Zeiten, und genau dann keine Lösung, wenn die Simulation in eine Verklemmung läuft.
 
 Die Simulation lässt jeden SC seine Route abfahren; ein SC wartet am Stellplatz auf die Blocker und am Kran auf die Kranreihenfolge
-(vorige Übergabe + HAND) und, beim Löschen, auf die Richtzeit. Sie verwendet weder Fixpunkt noch Zeitbedingungen des Auswerters.
-
-Der große Lauf (mindestens 200 Zufallsinstanzen) lief im Scratch-Lauf bei Anlage dieses Tests; im Repo steht die kleine, schnelle Fassung."""
+(vorige Übergabe + HAND) und, beim Löschen, auf die Richtzeit. Sie verwendet weder Fixpunkt noch Zeitbedingungen des Auswerters."""
 
 import heapq
 import itertools

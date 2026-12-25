@@ -76,7 +76,7 @@ with st.sidebar:
     dep_pct = st.slider("Aufträge in Stapelpaaren (%)", *bounds("dep_pct"), step=C.DEP_PCT_STEP, key="dep_pct",
                         help="Anteil der Aufträge, deren Container mit einem Container eines anderen Krans im selben Stapel steht.")
     mis_pct = st.slider("Davon entgegen der Bedarfsreihenfolge (%)", *bounds("mis_pct"), step=C.MIS_PCT_STEP, key="mis_pct",
-                        help="Anteil der Stapelpaare, bei denen der Auftrag, der am Stellplatz zuerst erledigt sein muss, in der Reihenfolge seines Krans später dran ist als der andere.")
+                        help="Wahrscheinlichkeit je Stapelpaar, dass der Auftrag, der am Stellplatz zuerst erledigt sein muss, in der Reihenfolge seines Krans später dran ist als der andere.")
     st.header("🎯 Pooling und Zielgröße")
     n_sc = st.slider("SC insgesamt", *bounds("n_sc"), key="n_sc", help="Größe der Flotte; jeder Pool bekommt mindestens einen SC.")
     strategy = st.selectbox("Pool-Zuschnitt", C.STRATEGY_KEYS, key="strategy", format_func=lambda k: PL.STRATEGY_LABELS[k],
@@ -259,7 +259,7 @@ with st.expander("🚧 Wo die Annahmen enden"):
         "- **Richtzeiten:** am Kran 120 s + 75 s je Position in der Kranreihenfolge; am Yard aus der nominalen Fahrt abgeleitet. Die Richtzeiten sind Daten: ein Kran wartet nicht auf einen SC und verschiebt keine späteren Richtzeiten.\n"
         "- **Kranreihenfolge:** Übergaben an einem Kran in der Reihenfolge der Positionen mit mindestens 20 s Abstand.\n"
         "- **Laden vor der Richtzeit:** Ein Ladeauftrag darf früher als seine Richtzeit am Kran sein (der SC wartet dann am Kran); das kostet nichts, Verspätung zählt nur nach der Richtzeit. Beim Löschen übernimmt der SC den Container frühestens zur Richtzeit.\n"
-        "- **Abhängigkeiten:** nur zwischen Aufträgen gleicher Art an verschiedenen Kränen; ein Blocker darf vorgezogen werden (der SC wartet dann am Yard). Umstapeln gibt es nicht.\n"
+        "- **Abhängigkeiten:** nur zwischen Aufträgen gleicher Art an verschiedenen Kränen; ein Blocker darf vorgezogen werden (der SC wartet dann am Yard). Der Blocker ist beim Laden der obere Container im Stapel, beim Löschen der untere. Umstapeln gibt es nicht.\n"
         "- **Gewichte:** Verspätung am Kran, am Yard und Strafe je poolfremdem Auftrag sind Annahmen der Demo; die Rangfolge der Verfahren kann daran hängen.\n"
         "- **Keine Störungen:** keine Fahrzeitstreuung, keine Ausfälle.\n"
         "- **Rechnen:** Die Gesamtmodelle laufen mit 2 CP-SAT-Prozessen und dem eingestellten Zeitlimit; Ergebnisse ohne Beweis können sich zwischen Läufen und Rechnern unterscheiden.\n"

@@ -8,7 +8,7 @@ Was kostet der Pool-Zuschnitt, wann hilft es, dass ein SC einem fremden Pool aus
 
 ## Warum dieses Problem
 
-Abhängigkeiten entstehen im Yard: Liegt der Container für Kran 2 über dem Container für Kran 1, muss der obere zuerst bewegt werden, obwohl beide zu verschiedenen Pools gehören können. Wer die Pools getrennt plant (zum Beispiel, um Rechenzeit zu sparen),
+Abhängigkeiten entstehen im Yard: Liegt beim Laden der Container für Kran 2 über dem Container für Kran 1, muss der obere zuerst geholt werden, obwohl beide zu verschiedenen Pools gehören können; beim Löschen ist es umgekehrt, dort muss der untere zuerst abgesetzt werden. Wer die Pools getrennt plant (zum Beispiel, um Rechenzeit zu sparen),
 kennt diese Kopplung nicht und muss sie hinterher behandeln. Die Frage der Demo: Wie groß ist der Preis dafür, und in welchen Fällen entsteht er?
 
 ## Modell
@@ -17,7 +17,7 @@ Kurz (vollständig im Expander „📐 Mathematische Formulierung“ der App, An
 
 - **Terminal (Annahmen, an keinem Terminal gemessen):** Kai oben, Yard-Blöcke darunter, Manhattan-Wege mit 6 m/s auf ganze Sekunden gerundet, Aufnehmen oder Absetzen 15 s, Übergabe am Kran 20 s.
 - **Aufträge:** Laden (vom Stellplatz zum Kran) oder Löschen (vom Kran zum Stellplatz), je Kran in fester Reihenfolge. Die Richtzeit am Kran ist 120 s + 75 s je Position in der Kranreihenfolge (der erste Auftrag hat Position 0); die am Yard ist beim Laden die Kranzeit minus Fahrt minus Aufnahme, beim Löschen die Kranzeit plus Übergabe plus Fahrt.
-- **Abhängigkeiten:** Paare von Aufträgen gleicher Art an verschiedenen Kränen im selben Stapel; die Stellplatz-Operation des einen beginnt erst, wenn die des anderen beendet ist. Der Anteil der Aufträge in Paaren (ein Paar hat zwei Aufträge; bei 24 Aufträgen und 30 % sind das 7,2 Aufträge, gebildet werden auf ganze Paare gerundet 4 Paare, also 8 Aufträge) und der Anteil der Paare, bei denen der Auftrag, der am Stellplatz zuerst erledigt sein muss, in der Reihenfolge seines Krans später dran ist („gegen die Bedarfsreihenfolge gestapelt“), sind Regler.
+- **Abhängigkeiten:** Paare von Aufträgen gleicher Art an verschiedenen Kränen im selben Stapel; die Stellplatz-Operation des einen beginnt erst, wenn die des anderen beendet ist (beim Laden ist der zuerst bewegte Container der obere, beim Löschen der untere). Der Anteil der Aufträge in Paaren (ein Paar hat zwei Aufträge; bei 24 Aufträgen und 30 % sind das 7,2 Aufträge, gebildet werden auf ganze Paare gerundet 4 Paare, also 8 Aufträge) und der Anteil der Paare, bei denen der Auftrag, der am Stellplatz zuerst erledigt sein muss, in der Reihenfolge seines Krans später dran ist („gegen die Bedarfsreihenfolge gestapelt“; je Paar mit dieser Wahrscheinlichkeit gezogen), sind Regler.
 - **Zielwert:** 5 · Kranverspätung + 1 · Yard-Verspätung (Summe über Aufträge, Sekunden) + 30 je poolfremdem Auftrag; Gewichte und Strafe sind Annahmen der Demo und Regler; die Messreihe rechnet mit den Voreinstellungen 5 : 1 : 30. Kleiner ist besser.
 - **Nebenbedingungen:** Kranreihenfolge (Übergaben an einem Kran in der Reihenfolge der Positionen, mindestens 20 s Abstand). Ein Blocker darf vorgezogen werden; der SC wartet dann am Yard. Ein Ladeauftrag darf früher als seine Richtzeit am Kran sein (der SC wartet dort); das kostet nichts, Verspätung zählt nur nach der Richtzeit. Beim Löschen übernimmt der SC den Container frühestens zur Richtzeit.
 - **Nicht im Modell:** Störungen, Fahrzeitstreuung, Umstapeln, Einbahnregeln und Staus im Yard, Rückkopplung vom Kran auf den SC (die Richtzeiten sind Daten).
@@ -78,7 +78,7 @@ Der größte Aufschlag von Parallel + Runde in Schlechte Stapelung liegt in dies
 
 ## Verifikation
 
-- **Orakel Zeitrechnung:** `stp_timing.evaluate_plan` (kleinste Lösung eines Zeitbedingungssystems) gegen eine unabhängige ereignisdiskrete Simulation (`tests/test_oracle_timing.py`); beim Anlegen im Scratch-Lauf (nicht im Repo) 2000 Zufallspläne, zulässige und verklemmte, ohne Abweichung; drei absichtlich verstümmelte Auswerter wichen darin in 608 bis 1456 Fällen ab.
+- **Orakel Zeitrechnung:** `stp_timing.evaluate_plan` (kleinste Lösung eines Zeitbedingungssystems) gegen eine unabhängige ereignisdiskrete Simulation (`tests/test_oracle_timing.py`: 80 Zufallspläne, zulässige und verklemmte, ohne Abweichung, dazu eine Handinstanz und Randfälle).
 - **Orakel Optimum:** Das bewiesene Optimum des CP-SAT-Modells gegen Aufzählung aller Pläne auf Mini-Instanzen, bewertet mit der ereignisdiskreten Simulation (`tests/test_oracle_model.py`).
 - **Eigenschaften (für bewiesene Optima; bei Zeitlimit nicht garantiert):** G1 ≤ G3 ≤ G2 ≤ P0, P1 und Listenverfahren; PN gleich G2, wenn bewiesen; ohne Abhängigkeiten zwischen Pools P0 gleich G2 (`tests/test_oracle_model.py`, `tests/test_parallel.py`, `tests/test_series.py`).
 - **Kern:** Zufallsgenerator gegen veröffentlichte Referenzwerte, Instanzgenerator, Pool-Zuschnitte gegen Aufzählung aller Zerlegungen, Neu-Sequenzierung auf 120 Zufallsfällen.
